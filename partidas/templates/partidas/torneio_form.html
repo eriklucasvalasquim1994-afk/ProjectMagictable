@@ -1,0 +1,25 @@
+{% extends "partidas/base.html" %}
+
+{% block titulo %}{% if torneio %}Editar torneio{% else %}Novo torneio{% endif %} · Commander Tracker{% endblock %}
+
+{% block conteudo %}
+<h1>{% if torneio %}Editar torneio{% else %}Novo torneio{% endif %}</h1>
+<form method="post" class="cartao">
+    {% csrf_token %}
+    {% include "partidas/_campo.html" with campo=form.nome %}
+    <div class="linha">
+        {% include "partidas/_campo.html" with campo=form.data %}
+        {% include "partidas/_campo.html" with campo=form.local %}
+    </div>
+    {% include "partidas/_campo.html" with campo=form.deck %}
+    <div class="linha">
+        {% include "partidas/_campo.html" with campo=form.rodadas %}
+        {% include "partidas/_campo.html" with campo=form.jogadores %}
+    </div>
+    {% if torneio %}
+        {% include "partidas/_campo.html" with campo=form.colocacao %}
+    {% endif %}
+    {% include "partidas/_campo.html" with campo=form.notas %}
+    <button type="submit" class="botao principal largo">Salvar torneio</button>
+</form>
+{% endblock %}

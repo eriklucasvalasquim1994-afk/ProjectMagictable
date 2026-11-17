@@ -1,0 +1,83 @@
+{% extends "partidas/base.html" %}
+
+{% block titulo %}Estatísticas · Commander Tracker{% endblock %}
+
+{% block conteudo %}
+<h1>Estatísticas</h1>
+
+{% if decks|length > 1 %}
+    <form method="get" class="filtro">
+        <select name="deck" onchange="this.form.submit()" aria-label="Deck">
+            <option value="">Todos os decks</option>
+            {% for deck in decks %}
+                <option value="{{ deck.pk }}" {% if deck_escolhido.pk == deck.pk %}selected{% endif %}>{{ deck }}</option>
+            {% endfor %}
+        </select>
+        <noscript><button type="submit" class="botao">Filtrar</button></noscript>
+    </form>
+{% endif %}
+
+{% if not partidas.total %}
+    <p class="vazio">Registre algumas partidas para ver as estatísticas.</p>
+{% else %}
+    <div class="numeros">
+        <div><strong>{{ partidas.total }}</strong><span>partidas</span></div>
+        <div><strong>{{ partidas.texto }}</strong><span>V-D{% if partidas.e %}-E{% endif %}</span></div>
+        <div><strong>{{ partidas.winrate }}%</strong><span>de vitórias</span></div>
+    </div>
+    <p class="pequeno suave">Em games: {{ games.texto }} ({% if games.total %}{{ games.winrate }}%{% else %}nenhum game registrado{% endif %}).</p>
+
+    <h2>Por comandante adversário</h2>
+    <div class="cartao">
+        <table class="tabela">
+            <thead><tr><th>Adversário</th><th class="num">Partidas</th><th class="num">Vitórias</th></tr></thead>
+            <tbody>
+                {% for nome, placar in por_adversario %}
+                    {% include "partidas/_linha_placar.html" with rotulo=nome %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if games.total %}
+        <h2>Games</h2>
+        <div class="cartao">
+            <table class="tabela">
+                <thead><tr><th></th><th class="num">Games</th><th class="num">Vitórias</th></tr></thead>
+                <tbody>
+                    {% include "partidas/_linha_placar.html" with rotulo="Começando jogando (play)" placar=play %}
+                    {% include "partidas/_linha_placar.html" with rotulo="Começando comprando (draw)" placar=draw %}
+                    {% include "partidas/_linha_placar.html" with rotulo="Game 1" placar=game1 %}
+                    {% include "partidas/_linha_placar.html" with rotulo="Games 2 e 3" placar=games23 %}
+                    {% for faixa, placar in mulligans %}
+                        {% include "partidas/_linha_placar.html" with rotulo="Mulligans: "|add:faixa %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if como_terminou %}
+            <h2>Como os games terminaram</h2>
+            <div class="cartao">
+                <table class="tabela">
+                    <thead><tr><th></th><th class="num">Games</th><th class="num">Vitórias</th></tr></thead>
+                    <tbody>
+                        {% for rotulo, placar in como_terminou %}
+                            {% include "partidas/_linha_placar.html" %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        <h2>Ritmo médio</h2>
+        <div class="numeros">
+            <div><strong>{{ turno_meu_comandante|default:"–" }}</strong><span>turno do meu comandante</span></div>
+            <div><strong>{{ turno_comandante_adversario|default:"–" }}</strong><span>turno do comandante dele</span></div>
+            <div><strong>{{ turno_final|default:"–" }}</strong><span>turno em que acaba</span></div>
+        </div>
+    {% endif %}
+
+    <p class="pequeno suave">"Poucos jogos" aparece abaixo de {{ poucos_jogos }} jogos: com amostra pequena, a porcentagem ainda pode mudar muito.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+<div class="campo" data-campo="{{ campo.name }}">
+    {% if campo.field.widget.input_type == "radio" %}
+        <span class="rotulo">{{ campo.label }}</span>
+        <div class="segmentos">
+            {% for opcao in campo %}
+                <label>{{ opcao.tag }}<span>{{ opcao.choice_label }}</span></label>
+            {% endfor %}
+        </div>
+    {% else %}
+        {{ campo.label_tag }}
+        {{ campo }}
+    {% endif %}
+    {% if campo.help_text %}<div class="ajuda">{{ campo.help_text }}</div>{% endif %}
+    {% for erro in campo.errors %}<div class="erro">{{ erro }}</div>{% endfor %}
+</div>

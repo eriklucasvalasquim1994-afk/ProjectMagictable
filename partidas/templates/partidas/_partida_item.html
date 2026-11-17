@@ -1,0 +1,10 @@
+<li>
+    <a class="item" href="{% url 'partida_editar' partida.pk %}">
+        <span class="etiqueta {{ partida.resultado }}">{{ partida.get_resultado_display }}</span>
+        <span class="principal">
+            <span class="titulo">vs {{ partida.comandante_adversario }}{% if partida.parceiro_adversario %} + {{ partida.parceiro_adversario }}{% endif %}</span>
+            <span class="detalhe">{% if partida.rodada %}Rodada {{ partida.rodada }} · {% endif %}{% if mostrar_torneio %}{{ partida.torneio.nome|default:"Treino" }} · {% endif %}{{ partida.data|date:"d/m H:i" }}</span>
+        </span>
+        <span class="placar">{{ partida.placar }}</span>
+    </a>
+</li>

@@ -1,0 +1,16 @@
+{% extends "partidas/base.html" %}
+
+{% block titulo %}Novo deck · Commander Tracker{% endblock %}
+
+{% block conteudo %}
+<h1>Novo deck</h1>
+<form method="post" class="cartao">
+    {% csrf_token %}
+    {% include "partidas/_campo.html" with campo=form.comandante %}
+    {% include "partidas/_campo.html" with campo=form.parceiro %}
+    {% include "partidas/_campo.html" with campo=form.nome %}
+    {% include "partidas/_campo.html" with campo=form.lista %}
+    <button type="submit" class="botao principal largo">Salvar deck</button>
+</form>
+{% include "partidas/_lista_comandantes.html" %}
+{% endblock %}

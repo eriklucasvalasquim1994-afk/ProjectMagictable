@@ -1,18 +1,67 @@
+{% extends "partidas/base.html" %}
 
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Commander Tracker</title>
-</head>
-<body>
+{% block conteudo %}
+{% if not tem_deck %}
+    <div class="cartao vazio">
+        <h1>Bem-vindo!</h1>
+        <p>Comece cadastrando o deck que você joga. Depois é só registrar torneios e partidas.</p>
+        <a class="botao principal" href="{% url 'deck_novo' %}">Cadastrar meu deck</a>
+    </div>
+{% else %}
+    <div class="acoes">
+        <a class="botao principal" href="{% url 'partida_nova' %}">+ Partida</a>
+        <a class="botao" href="{% url 'torneio_novo' %}">+ Torneio</a>
+    </div>
 
-    <h1>Commander Tracker</h1>
+    {% if ultimo_torneio %}
+        <div class="cartao">
+            <div class="suave pequeno">Último torneio</div>
+            <h2 style="margin: 2px 0 4px">{{ ultimo_torneio.nome }}</h2>
+            <div class="suave pequeno">
+                {{ ultimo_torneio.data|date:"d/m/Y" }} · {{ ultimo_torneio.deck }} · campanha {{ ultimo_torneio.campanha }}
+            </div>
+            <div class="acoes" style="margin: 12px 0 0">
+                <a class="botao principal" href="{% url 'partida_nova' %}?torneio={{ ultimo_torneio.pk }}">Registrar rodada {{ proxima_rodada }}</a>
+                <a class="botao" href="{% url 'torneio_detalhe' ultimo_torneio.pk %}">Ver torneio</a>
+            </div>
+        </div>
+    {% endif %}
 
-    <h2>Bem-vindo ao seu painel de partidas!</h2>
+    <h2>Resumo</h2>
+    <div class="numeros">
+        <div><strong>{{ resumo.total }}</strong><span>partidas</span></div>
+        <div><strong>{{ resumo.texto }}</strong><span>V-D{% if resumo.e %}-E{% endif %}</span></div>
+        <div><strong>{% if resumo.winrate is not None %}{{ resumo.winrate }}%{% else %}–{% endif %}</strong><span>de vitórias</span></div>
+    </div>
 
-    <p>Acompanhe seu desempenho no Commander.</p>
+    <h2>Últimas partidas</h2>
+    {% if ultimas_partidas %}
+        <ul class="lista">
+            {% for partida in ultimas_partidas %}
+                {% include "partidas/_partida_item.html" with mostrar_torneio=True %}
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="vazio">Nenhuma partida registrada ainda.</p>
+    {% endif %}
 
-</body>
-</html>
+    {% if torneios %}
+        <h2>Torneios</h2>
+        <ul class="lista">
+            {% for torneio in torneios %}
+                <li>
+                    <a class="item" href="{% url 'torneio_detalhe' torneio.pk %}">
+                        <span class="principal">
+                            <span class="titulo">{{ torneio.nome }}</span>
+                            <span class="detalhe">{{ torneio.data|date:"d/m/Y" }}{% if torneio.colocacao %} · {{ torneio.colocacao }}º lugar{% endif %}</span>
+                        </span>
+                        <span class="placar">{{ torneio.campanha }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <p class="pequeno suave"><a href="{% url 'deck_novo' %}">Cadastrar outro deck</a> · <a href="{% url 'admin:index' %}">Admin</a></p>
+{% endif %}
+{% endblock %}

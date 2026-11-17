@@ -233,3 +233,184 @@ class ImportarCsvTests(TestCase):
     def test_usuario_inexistente(self):
         with self.assertRaises(CommandError):
             self._importar(usuario="ninguem")
+
+
+class TelasTests(TestCase):
+    def setUp(self):
+        sem_scryfall = mock.patch("partidas.scryfall.buscar_comandante", return_value=None)
+        sem_scryfall.start()
+        self.addCleanup(sem_scryfall.stop)
+        self.usuario = get_user_model().objects.create_user("jogador")
+        self.client.force_login(self.usuario)
+
+    def _deck(self, dono=None):
+        comandante = Comandante.objects.obter_ou_criar("Amalia")
+        return Deck.objects.create(dono=dono or self.usuario, comandante=comandante)
+
+    def _partida(self, deck, resultado="V"):
+        return Partida.objects.create(
+            deck=deck, comandante_adversario=Comandante.objects.obter_ou_criar("krenko"), resultado=resultado
+        )
+
+    def _dados(self, meu_deck, games=(), **campos):
+        """Monta o POST do formulário de partida como o navegador enviaria."""
+        dados = {
+            "torneio": "",
+            "rodada": "",
+            "deck": meu_deck.pk,
+            "data": "2026-11-15T20:00",
+            "adversario": "",
+            "comandante_adversario": "krenko",
+            "parceiro_adversario": "",
+            "resultado": "",
+            "melhor_decisao": "",
+            "pior_decisao": "",
+            "motivo_resultado": "",
+            "games-TOTAL_FORMS": 3,
+            "games-INITIAL_FORMS": 0,
+            "games-MIN_NUM_FORMS": 0,
+            "games-MAX_NUM_FORMS": 3,
+        }
+        for i in range(3):
+            dados[f"games-{i}-mulligans"] = 0
+        for i, game in enumerate(games):
+            for campo, valor in game.items():
+                dados[f"games-{i}-{campo}"] = valor
+        dados.update(campos)
+        return dados
+
+    def test_precisa_estar_logado(self):
+        self.client.logout()
+        self.assertRedirects(self.client.get("/"), "/login/?next=/")
+        self.assertEqual(self.client.get("/login/").status_code, 200)
+
+    def test_sem_deck_pede_para_cadastrar(self):
+        self.assertContains(self.client.get("/"), "Cadastrar meu deck")
+        self.assertRedirects(
+            self.client.get("/partidas/nova/"), "/decks/novo/?proximo=%2Fpartidas%2Fnova%2F"
+        )
+
+    def test_cadastrar_deck_volta_para_onde_estava(self):
+        resposta = self.client.post("/decks/novo/?proximo=/partidas/nova/", {"comandante": "amalia"})
+        self.assertRedirects(resposta, "/partidas/nova/")
+        self.assertEqual(Deck.objects.get().dono, self.usuario)
+
+    def test_cadastrar_deck_ignora_endereco_externo(self):
+        resposta = self.client.post(
+            "/decks/novo/?proximo=https://exemplo.com/", {"comandante": "amalia"}
+        )
+        self.assertRedirects(resposta, "/")
+
+    def test_resultado_calculado_pelos_games(self):
+        deck = self._deck()
+        resposta = self.client.post(
+            "/partidas/nova/",
+            self._dados(
+                deck,
+                games=[
+                    {"resultado": "V", "comecei_jogando": "True"},
+                    {"resultado": "D", "comecei_jogando": "False", "mulligans": 1},
+                    {"resultado": "V", "comecei_jogando": "True", "turno_final": 7},
+                ],
+            ),
+        )
+        self.assertRedirects(resposta, "/")
+        partida = Partida.objects.get()
+        self.assertEqual(partida.resultado, Resultado.VITORIA)
+        self.assertEqual(partida.placar, "2-1")
+        self.assertEqual([g.numero for g in partida.games.all()], [1, 2, 3])
+        self.assertEqual(partida.comandante_adversario.nome, "krenko")
+
+    def test_game_so_com_play_draw_sugerido_e_ignorado(self):
+        deck = self._deck()
+        self.client.post(
+            "/partidas/nova/",
+            self._dados(deck, games=[{"resultado": "V"}, {"resultado": "V"}, {"comecei_jogando": "True"}]),
+        )
+        self.assertEqual(Partida.objects.get().games.count(), 2)
+
+    def test_sem_games_e_sem_resultado_mostra_erro(self):
+        deck = self._deck()
+        resposta = self.client.post("/partidas/nova/", self._dados(deck))
+        self.assertContains(resposta, "Escolha o resultado ou preencha pelo menos um game.")
+        self.assertFalse(Partida.objects.exists())
+
+    def test_empate_combinado_sem_games(self):
+        deck = self._deck()
+        self.client.post("/partidas/nova/", self._dados(deck, resultado="E"))
+        self.assertEqual(Partida.objects.get().resultado, Resultado.EMPATE)
+
+    def test_partida_de_torneio(self):
+        deck = self._deck()
+        torneio = Torneio.objects.create(deck=deck, nome="Liga")
+        resposta = self.client.get(f"/partidas/nova/?torneio={torneio.pk}")
+        self.assertEqual(resposta.context["form"].initial["rodada"], 1)
+
+        resposta = self.client.post(
+            "/partidas/nova/",
+            self._dados(deck, torneio=torneio.pk, rodada=1, games=[{"resultado": "D"}], deck=""),
+        )
+        self.assertRedirects(resposta, f"/torneios/{torneio.pk}/")
+        self.assertEqual(Partida.objects.get().deck, deck)
+        resposta = self.client.get(f"/partidas/nova/?torneio={torneio.pk}")
+        self.assertEqual(resposta.context["form"].initial["rodada"], 2)
+        self.assertContains(self.client.get(f"/torneios/{torneio.pk}/"), "Registrar rodada 2")
+
+    def test_editar_remove_game_e_renumera(self):
+        deck = self._deck()
+        partida = self._partida(deck)
+        games = [
+            Game.objects.create(partida=partida, numero=n, resultado=r)
+            for n, r in [(1, "V"), (2, "D"), (3, "V")]
+        ]
+        dados = self._dados(deck, **{"games-INITIAL_FORMS": 3})
+        for i, game in enumerate(games):
+            dados[f"games-{i}-id"] = game.pk
+            dados[f"games-{i}-partida"] = partida.pk
+            dados[f"games-{i}-resultado"] = game.resultado
+        dados["games-0-DELETE"] = "on"
+
+        self.assertRedirects(self.client.post(f"/partidas/{partida.pk}/", dados), "/")
+        partida.refresh_from_db()
+        self.assertEqual([(g.numero, g.resultado) for g in partida.games.all()], [(1, "D"), (2, "V")])
+        self.assertEqual(partida.resultado, Resultado.EMPATE)
+
+    def test_nao_ve_nem_apaga_partida_de_outro_jogador(self):
+        outro = get_user_model().objects.create_user("outro")
+        partida = self._partida(self._deck(dono=outro))
+        self.assertEqual(self.client.get(f"/partidas/{partida.pk}/").status_code, 404)
+        self.assertEqual(self.client.post(f"/partidas/{partida.pk}/excluir/").status_code, 404)
+        self.assertTrue(Partida.objects.filter(pk=partida.pk).exists())
+
+    def test_excluir_partida(self):
+        partida = self._partida(self._deck())
+        self.assertRedirects(self.client.post(f"/partidas/{partida.pk}/excluir/"), "/")
+        self.assertFalse(Partida.objects.exists())
+
+    def test_criar_torneio(self):
+        deck = self._deck()
+        resposta = self.client.post(
+            "/torneios/novo/", {"nome": "Liga de sábado", "data": "2026-11-21", "deck": deck.pk}
+        )
+        torneio = Torneio.objects.get()
+        self.assertRedirects(resposta, f"/torneios/{torneio.pk}/")
+        self.assertContains(self.client.get("/"), "Liga de sábado")
+
+    def test_estatisticas(self):
+        from .estatisticas import calcular
+
+        deck = self._deck()
+        for jogando, resultados in [(True, "VV"), (False, "DVD")]:
+            partida = self._partida(deck, resultado=resultados[-1])
+            for numero, resultado in enumerate(resultados, start=1):
+                Game.objects.create(
+                    partida=partida, numero=numero, resultado=resultado, comecei_jogando=jogando
+                )
+
+        dados = calcular(Partida.objects.prefetch_related("games"))
+        self.assertEqual(dados["partidas"].texto, "1-1")
+        self.assertEqual(dados["play"].texto, "2-0")
+        self.assertEqual(dados["draw"].texto, "1-2")
+        self.assertEqual(dados["game1"].texto, "1-1")
+        self.assertEqual(dados["por_adversario"][0][0], "krenko")
+        self.assertContains(self.client.get("/estatisticas/"), "krenko")

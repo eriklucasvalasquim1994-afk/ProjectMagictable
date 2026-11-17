@@ -1,0 +1,8 @@
+<tr>
+    <td>
+        {{ rotulo }}{% if placar.total and placar.poucos %} <span class="aviso-amostra">poucos jogos</span>{% endif %}
+        <div class="barra"><i style="width: {{ placar.winrate|default:0 }}%"></i></div>
+    </td>
+    <td class="num">{% if placar.total %}{{ placar.texto }}{% else %}–{% endif %}</td>
+    <td class="num">{% if placar.total %}{{ placar.winrate }}%{% else %}–{% endif %}</td>
+</tr>

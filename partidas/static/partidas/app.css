@@ -1,0 +1,242 @@
+/* Commander Tracker: pensado primeiro para celular */
+
+:root {
+  color-scheme: light dark;
+  --fundo: #f4f3f0;
+  --cartao: #ffffff;
+  --texto: #1d1b18;
+  --texto-suave: #6b665e;
+  --borda: #dcd8d0;
+  --destaque: #6d3fc0;
+  --destaque-texto: #ffffff;
+  --vitoria: #1f7a4a;
+  --vitoria-fundo: #e1f3e8;
+  --derrota: #b3261e;
+  --derrota-fundo: #fbe4e2;
+  --empate: #7a5b00;
+  --empate-fundo: #fbf0cc;
+  --raio: 12px;
+  --toque: 48px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #141311;
+    --cartao: #1f1d1a;
+    --texto: #f1eee8;
+    --texto-suave: #a39d93;
+    --borda: #36332e;
+    --destaque: #a682ec;
+    --destaque-texto: #141311;
+    --vitoria: #6fd39b;
+    --vitoria-fundo: #163525;
+    --derrota: #f2938c;
+    --derrota-fundo: #3d1b19;
+    --empate: #e8c55c;
+    --empate-fundo: #3a3013;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+a { color: var(--destaque); }
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  background: var(--cartao);
+  border-bottom: 1px solid var(--borda);
+}
+.topo .marca { font-weight: 700; text-decoration: none; color: var(--texto); margin-right: auto; white-space: nowrap; }
+.topo a, .topo button {
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: 15px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.topo a.ativo { color: var(--destaque); font-weight: 600; }
+.topo form { margin: 0; }
+
+main { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
+
+h1 { font-size: 24px; margin: 8px 0 16px; }
+h2 { font-size: 18px; margin: 24px 0 8px; }
+.suave { color: var(--texto-suave); }
+.pequeno { font-size: 14px; }
+
+.cartao {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.mensagem {
+  padding: 12px 16px;
+  border-radius: var(--raio);
+  margin-bottom: 12px;
+  background: var(--vitoria-fundo);
+  color: var(--vitoria);
+}
+.mensagem.warning, .mensagem.error { background: var(--derrota-fundo); color: var(--derrota); }
+
+/* Botões */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--toque);
+  padding: 6px 14px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: var(--cartao);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.botao.principal { background: var(--destaque); color: var(--destaque-texto); border-color: var(--destaque); }
+.botao.perigo { color: var(--derrota); }
+.botao.largo { width: 100%; }
+.acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.acoes.uma { grid-template-columns: 1fr; }
+
+/* Formulários */
+.campo { margin-bottom: 14px; }
+.campo > label, .campo > .rotulo { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; }
+.campo .ajuda { font-size: 13px; color: var(--texto-suave); margin-top: 4px; }
+.campo .erro, .erros { color: var(--derrota); font-size: 14px; margin-top: 4px; }
+.erros ul { margin: 0; padding-left: 18px; }
+
+input[type=text], input[type=number], input[type=date], input[type=datetime-local],
+input[type=password], select, textarea {
+  width: 100%;
+  min-height: var(--toque);
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+}
+textarea { min-height: 72px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--destaque); outline-offset: 1px; }
+
+.linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0 12px; }
+
+/* Botões de escolha (rádio em formato de segmento) */
+.segmentos { display: flex; gap: 6px; flex-wrap: wrap; }
+.segmentos label { flex: 1; margin: 0; }
+.segmentos input { position: absolute; opacity: 0; pointer-events: none; }
+.segmentos span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--toque);
+  padding: 0 10px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--fundo);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.segmentos input:focus-visible + span { outline: 2px solid var(--destaque); }
+.segmentos input:checked + span { background: var(--destaque); color: var(--destaque-texto); border-color: var(--destaque); }
+.segmentos input[value=V]:checked + span { background: var(--vitoria); border-color: var(--vitoria); color: var(--cartao); }
+.segmentos input[value=D]:checked + span { background: var(--derrota); border-color: var(--derrota); color: var(--cartao); }
+.segmentos input[value=E]:checked + span { background: var(--empate); border-color: var(--empate); color: var(--cartao); }
+
+/* Games da partida */
+details.game { padding: 0; }
+.linha.rodada-data { grid-template-columns: 1fr 2fr; }
+details > summary { cursor: pointer; }
+details.game > summary {
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 14px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+details.game > summary::-webkit-details-marker { display: none; }
+details.game > summary::after { content: "▾"; color: var(--texto-suave); margin-left: auto; }
+details.game[open] > summary::after { content: "▴"; }
+details.game .corpo { padding: 0 16px 16px; }
+
+/* Etiquetas de resultado */
+.etiqueta {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.etiqueta.V { background: var(--vitoria-fundo); color: var(--vitoria); }
+.etiqueta.D { background: var(--derrota-fundo); color: var(--derrota); }
+.etiqueta.E { background: var(--empate-fundo); color: var(--empate); }
+
+/* Lista de partidas */
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista a.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  margin-bottom: 8px;
+  color: var(--texto);
+  text-decoration: none;
+}
+.lista .item .principal { flex: 1; min-width: 0; }
+.lista .item .titulo { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lista .item .detalhe { font-size: 13px; color: var(--texto-suave); }
+.lista .item .placar { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Números de resumo */
+.numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.numeros div { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); padding: 12px; text-align: center; }
+.numeros strong { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+.numeros span { font-size: 13px; color: var(--texto-suave); }
+
+/* Estatísticas */
+.tabela { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tabela th { text-align: left; font-size: 13px; color: var(--texto-suave); font-weight: 600; padding: 6px 4px; }
+.tabela td { padding: 10px 4px; border-top: 1px solid var(--borda); vertical-align: middle; }
+.tabela .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.barra { height: 6px; border-radius: 3px; background: var(--borda); margin-top: 4px; overflow: hidden; }
+.barra i { display: block; height: 100%; background: var(--vitoria); }
+.aviso-amostra { font-size: 12px; color: var(--empate); white-space: nowrap; }
+
+.filtro { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.filtro select { flex: 1; }
+
+.vazio { text-align: center; padding: 32px 16px; color: var(--texto-suave); }
+.lista .item .titulo, .lista .item .detalhe { display: block; }
+.remover { display: flex; align-items: center; gap: 8px; color: var(--derrota); font-size: 14px; }
+.remover input { width: 20px; height: 20px; }

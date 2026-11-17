@@ -1,0 +1,89 @@
+{% extends "partidas/base.html" %}
+
+{% block titulo %}{% if partida %}Editar partida{% else %}Nova partida{% endif %} · Commander Tracker{% endblock %}
+
+{% block conteudo %}
+<h1>{% if partida %}Editar partida{% else %}Nova partida{% endif %}</h1>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors or formset.non_form_errors %}
+        <div class="cartao erros">{{ form.non_field_errors }}{{ formset.non_form_errors }}</div>
+    {% endif %}
+
+    <div class="cartao">
+        {% include "partidas/_campo.html" with campo=form.torneio %}
+        <div class="linha rodada-data">
+            {% include "partidas/_campo.html" with campo=form.rodada %}
+            {% include "partidas/_campo.html" with campo=form.data %}
+        </div>
+        {% include "partidas/_campo.html" with campo=form.deck %}
+    </div>
+
+    <div class="cartao">
+        {% include "partidas/_campo.html" with campo=form.comandante_adversario %}
+        <details {% if form.parceiro_adversario.value or form.adversario.value or form.parceiro_adversario.errors %}open{% endif %}>
+            <summary class="suave pequeno">Parceiro e nome do adversário</summary>
+            <div style="margin-top: 12px">
+                {% include "partidas/_campo.html" with campo=form.parceiro_adversario %}
+                {% include "partidas/_campo.html" with campo=form.adversario %}
+            </div>
+        </details>
+    </div>
+
+    <h2>Games</h2>
+    {{ formset.management_form }}
+    {% for game in formset %}
+        <details class="cartao game" {% if forloop.first or game.instance.pk or game.errors %}open{% endif %}>
+            <summary>
+                Game {{ forloop.counter }}
+                <span class="etiqueta {{ game.instance.resultado }}" data-resumo>{% if game.instance.pk %}{{ game.instance.get_resultado_display }}{% endif %}</span>
+            </summary>
+            <div class="corpo">
+                {% for oculto in game.hidden_fields %}{{ oculto }}{% endfor %}
+                {% if game.non_field_errors %}<div class="erros">{{ game.non_field_errors }}</div>{% endif %}
+                {% include "partidas/_campo.html" with campo=game.resultado %}
+                {% include "partidas/_campo.html" with campo=game.comecei_jogando %}
+                <div class="linha">
+                    {% include "partidas/_campo.html" with campo=game.mulligans %}
+                    {% include "partidas/_campo.html" with campo=game.turno_final %}
+                </div>
+                <div class="linha">
+                    {% include "partidas/_campo.html" with campo=game.turno_meu_comandante %}
+                    {% include "partidas/_campo.html" with campo=game.turno_comandante_adversario %}
+                </div>
+                {% include "partidas/_campo.html" with campo=game.como_terminou %}
+                {% include "partidas/_campo.html" with campo=game.notas %}
+                {% if game.instance.pk %}
+                    <label class="remover">{{ game.DELETE }} Remover este game</label>
+                {% endif %}
+            </div>
+        </details>
+    {% endfor %}
+
+    <div class="cartao">
+        {% include "partidas/_campo.html" with campo=form.resultado %}
+    </div>
+
+    <details class="cartao game" {% if form.melhor_decisao.value or form.pior_decisao.value or form.motivo_resultado.value %}open{% endif %}>
+        <summary>Reflexão <span class="suave pequeno">opcional</span></summary>
+        <div class="corpo">
+            {% include "partidas/_campo.html" with campo=form.melhor_decisao %}
+            {% include "partidas/_campo.html" with campo=form.pior_decisao %}
+            {% include "partidas/_campo.html" with campo=form.motivo_resultado %}
+        </div>
+    </details>
+
+    <button type="submit" class="botao principal largo">Salvar partida</button>
+</form>
+
+{% if partida %}
+    <form method="post" action="{% url 'partida_excluir' partida.pk %}" style="margin-top: 12px"
+          onsubmit="return confirm('Excluir esta partida e os games dela?')">
+        {% csrf_token %}
+        <button type="submit" class="botao perigo largo">Excluir partida</button>
+    </form>
+{% endif %}
+
+{% include "partidas/_lista_comandantes.html" %}
+{% endblock %}

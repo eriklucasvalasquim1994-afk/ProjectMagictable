@@ -22,6 +22,19 @@ def contar_resultados(resultados):
     return f"{v}-{d}-{e}" if e else f"{v}-{d}"
 
 
+def resultado_pelos_games(resultados):
+    """Resultado da partida a partir dos games: quem venceu mais games leva."""
+    if not resultados:
+        return ""
+    v = resultados.count(Resultado.VITORIA)
+    d = resultados.count(Resultado.DERROTA)
+    if v > d:
+        return Resultado.VITORIA
+    if d > v:
+        return Resultado.DERROTA
+    return Resultado.EMPATE
+
+
 class ComandanteManager(models.Manager):
     def obter_ou_criar(self, nome, consultar_scryfall=True):
         """Acha o comandante pelo nome (sem diferenciar maiúsculas).
@@ -112,7 +125,7 @@ class Torneio(models.Model):
     notas = models.TextField("notas", blank=True)
 
     class Meta:
-        ordering = ["-data"]
+        ordering = ["-data", "-id"]
 
     def __str__(self):
         return f"{self.nome} ({self.data:%d/%m/%Y})"

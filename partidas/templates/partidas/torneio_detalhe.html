@@ -1,0 +1,37 @@
+{% extends "partidas/base.html" %}
+
+{% block titulo %}{{ torneio.nome }} · Commander Tracker{% endblock %}
+
+{% block conteudo %}
+<h1 style="margin-bottom: 4px">{{ torneio.nome }}</h1>
+<p class="suave" style="margin-top: 0">
+    {{ torneio.data|date:"d/m/Y" }}{% if torneio.local %} · {{ torneio.local }}{% endif %} · {{ torneio.deck }}
+</p>
+
+<div class="numeros">
+    <div><strong>{{ torneio.campanha }}</strong><span>campanha</span></div>
+    <div><strong>{% if torneio.colocacao %}{{ torneio.colocacao }}º{% else %}–{% endif %}</strong><span>colocação</span></div>
+    <div><strong>{% if torneio.rodadas %}{{ partidas|length }}/{{ torneio.rodadas }}{% else %}{{ partidas|length }}{% endif %}</strong><span>rodadas</span></div>
+</div>
+
+<div class="acoes" style="margin-top: 16px">
+    <a class="botao principal" href="{% url 'partida_nova' %}?torneio={{ torneio.pk }}">Registrar rodada {{ proxima_rodada }}</a>
+    <a class="botao" href="{% url 'torneio_editar' torneio.pk %}">Editar torneio</a>
+</div>
+
+<h2>Partidas</h2>
+{% if partidas %}
+    <ul class="lista">
+        {% for partida in partidas %}
+            {% include "partidas/_partida_item.html" %}
+        {% endfor %}
+    </ul>
+{% else %}
+    <p class="vazio">Nenhuma rodada registrada ainda.</p>
+{% endif %}
+
+{% if torneio.notas %}
+    <h2>Notas</h2>
+    <div class="cartao">{{ torneio.notas|linebreaksbr }}</div>
+{% endif %}
+{% endblock %}
