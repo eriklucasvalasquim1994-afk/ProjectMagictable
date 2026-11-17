@@ -1,0 +1,29 @@
+{% extends "partidas/base.html" %}
+
+{% block titulo %}Meus decks · Commander Tracker{% endblock %}
+
+{% block conteudo %}
+<h1>Meus decks</h1>
+<div class="acoes uma">
+    <a class="botao principal" href="{% url 'deck_novo' %}">+ Novo deck</a>
+</div>
+{% if decks %}
+    <ul class="lista-decks">
+        {% for deck in decks %}
+            <li>
+                <a href="{% url 'deck_detalhe' deck.pk %}" class="deck-cartao{% if deck.carta_comandante.imagem %} com-arte{% endif %}"
+                   {% if deck.carta_comandante.imagem %}style="--arte: url('{{ deck.carta_comandante.arte }}')"{% endif %}>
+                    <span class="deck-cartao-texto">
+                        <strong>{{ deck }}</strong>
+                        {% if deck.nome %}<span>{{ deck.comandante }}{% if deck.parceiro %} + {{ deck.parceiro }}{% endif %}</span>{% endif %}
+                        <span class="contagem{% if deck.total == 100 %} completa{% endif %}">{% if deck.cartas %}{{ deck.total }}/100 cartas{% else %}sem cartas ainda{% endif %}</span>
+                    </span>
+                    <span class="editar">Abrir ›</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p class="vazio">Nenhum deck cadastrado ainda.</p>
+{% endif %}
+{% endblock %}

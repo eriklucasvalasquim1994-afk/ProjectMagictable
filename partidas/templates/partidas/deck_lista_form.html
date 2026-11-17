@@ -1,0 +1,24 @@
+{% extends "partidas/base.html" %}
+
+{% block titulo %}Lista de {{ deck }} · Commander Tracker{% endblock %}
+
+{% block conteudo %}
+<p class="pequeno"><a href="{% url 'deck_detalhe' deck.pk %}">‹ Voltar para o deck</a></p>
+<h1>Importar lista</h1>
+<p class="suave">Cole a lista exportada de outro site. Ela <strong>substitui todas as cartas</strong> que estão hoje em {{ deck }}.</p>
+{% if base_vazia %}
+    <div class="mensagem warning">
+        A base de cartas ainda não foi baixada, então nenhuma carta vai ser reconhecida.
+        Rode no terminal: <code>python manage.py atualizar_cartas</code>
+    </div>
+{% endif %}
+<form method="post" class="cartao">
+    {% csrf_token %}
+    {% include "partidas/_campo.html" with campo=form.nome %}
+    {% include "partidas/_campo.html" with campo=form.lista %}
+    <p class="pequeno suave">
+        O comandante ({{ deck.comandante }}{% if deck.parceiro %} + {{ deck.parceiro }}{% endif %}) pode estar ou não na lista: ele não é contado duas vezes.
+    </p>
+    <button type="submit" class="botao principal largo">Importar</button>
+</form>
+{% endblock %}

@@ -7,9 +7,7 @@
 
 <form method="post" novalidate>
     {% csrf_token %}
-    {% if form.non_field_errors or formset.non_form_errors %}
-        <div class="cartao erros">{{ form.non_field_errors }}{{ formset.non_form_errors }}</div>
-    {% endif %}
+    {% include "partidas/_erros_form.html" %}
 
     <div class="cartao">
         {% include "partidas/_campo.html" with campo=form.torneio %}

@@ -1,0 +1,71 @@
+{% if not tem_cartas %}
+    <p class="vazio">Adicione cartas para ver a curva de mana, as cores e as probabilidades.</p>
+{% else %}
+    {% if analise.problemas %}
+        <div class="cartao aviso">
+            <strong>O que precisa de atenção</strong>
+            <ul class="pequeno">
+                {% for problema in analise.problemas %}<li>{{ problema }}</li>{% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <h2>Curva de mana</h2>
+    <div class="cartao">
+        <div class="curva" role="img" aria-label="Quantidade de mágicas por custo de mana">
+            {% for rotulo, quantidade, altura in analise.curva %}
+                <div class="coluna">
+                    <span class="qtd">{% if quantidade %}{{ quantidade }}{% endif %}</span>
+                    <i style="height: {{ altura }}px"></i>
+                    <span class="mv">{{ rotulo }}</span>
+                </div>
+            {% endfor %}
+        </div>
+        <p class="pequeno suave" style="margin-bottom: 0">Mágicas por custo de mana (terrenos não entram).</p>
+    </div>
+
+    <h2>Cores</h2>
+    <div class="cartao">
+        <table class="tabela">
+            <thead><tr><th>Cor</th><th class="num">Símbolos</th><th class="num">Terrenos</th><th class="num">Outras fontes</th></tr></thead>
+            <tbody>
+                {% for cor in analise.cores %}
+                    <tr>
+                        <td><span class="mana mana-{{ cor.cor }}">{{ cor.cor }}</span> {{ cor.nome }}</td>
+                        <td class="num">{{ cor.simbolos }} <span class="suave pequeno">({{ cor.porcentagem }}%)</span></td>
+                        <td class="num">{{ cor.terrenos }}</td>
+                        <td class="num">{{ cor.outras }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="pequeno suave" style="margin-bottom: 0">
+            Símbolos: quantos símbolos da cor aparecem nos custos. Terrenos: quantos terrenos geram a cor (fetchlands contam para as cores que buscam). Outras fontes: pedras de mana e criaturas que geram a cor.
+        </p>
+    </div>
+
+    {% if analise.probabilidades %}
+        <h2>Probabilidades</h2>
+        <div class="cartao">
+            <table class="tabela">
+                <thead><tr><th></th><th class="num">Jogando</th><th class="num">Comprando</th></tr></thead>
+                <tbody>
+                    {% for descricao, jogando, comprando in analise.probabilidades %}
+                        <tr>
+                            <td>{{ descricao }}</td>
+                            {% if comprando is None %}
+                                <td class="num" colspan="2">{{ jogando }}%</td>
+                            {% else %}
+                                <td class="num">{{ jogando }}%</td>
+                                <td class="num">{{ comprando }}%</td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="pequeno suave" style="margin-bottom: 0">
+                Terrenos: cálculo exato (distribuição hipergeométrica). Comandante: simulação de milhares de embaralhadas, contando só terrenos; com pedras de mana a chance real é um pouco maior.
+            </p>
+        </div>
+    {% endif %}
+{% endif %}

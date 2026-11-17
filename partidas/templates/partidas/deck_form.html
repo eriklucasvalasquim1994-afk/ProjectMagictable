@@ -4,8 +4,9 @@
 
 {% block conteudo %}
 <h1>Novo deck</h1>
-<form method="post" class="cartao">
+<form method="post" class="cartao" novalidate>
     {% csrf_token %}
+    {% include "partidas/_erros_form.html" %}
     {% include "partidas/_campo.html" with campo=form.comandante %}
     {% include "partidas/_campo.html" with campo=form.parceiro %}
     {% include "partidas/_campo.html" with campo=form.nome %}

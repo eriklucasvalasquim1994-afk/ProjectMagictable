@@ -1,0 +1,25 @@
+{% extends "partidas/base.html" %}
+
+{% block titulo %}Editar {{ deck }} · Commander Tracker{% endblock %}
+
+{% block conteudo %}
+<p class="pequeno"><a href="{% url 'deck_detalhe' deck.pk %}">‹ Voltar para o deck</a></p>
+<h1>Editar deck</h1>
+<form method="post" class="cartao" novalidate>
+    {% csrf_token %}
+    {% include "partidas/_erros_form.html" %}
+    {% include "partidas/_campo.html" with campo=form.nome %}
+    {% include "partidas/_campo.html" with campo=form.comandante %}
+    {% include "partidas/_campo.html" with campo=form.parceiro %}
+    <button type="submit" class="botao principal largo">Salvar</button>
+</form>
+
+<form method="post" action="{% url 'deck_excluir' deck.pk %}" class="cartao"
+      onsubmit="return confirm('Excluir o deck {{ deck|escapejs }}? Isso não pode ser desfeito.')">
+    {% csrf_token %}
+    <strong>Excluir deck</strong>
+    <p class="pequeno suave">Só é possível excluir decks sem partidas ou torneios registrados, para não perder histórico.</p>
+    <button type="submit" class="botao perigo largo">Excluir deck</button>
+</form>
+{% include "partidas/_lista_comandantes.html" %}
+{% endblock %}

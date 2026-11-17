@@ -1,0 +1,38 @@
+{% load mana %}
+{% for categoria, quantidade, cartas in analise.grupos %}
+    <section class="grupo">
+        <h3>{{ categoria }} <span>{{ quantidade }}</span></h3>
+        <ul class="cartas">
+            {% for carta, qtd, marcas in cartas %}
+                <li class="carta{% if marcas %} com-problema{% endif %}">
+                    <button type="button" class="imagem" data-imagem="{{ carta.imagem }}" data-nome="{{ carta.nome }}" aria-label="Ver a carta {{ carta.nome }}">
+                        {% if carta.imagem %}<img src="{{ carta.imagem_pequena }}" alt="" loading="lazy" width="146" height="204">{% endif %}
+                        {% if qtd > 1 %}<span class="qtd-selo">{{ qtd }}</span>{% endif %}
+                    </button>
+                    <div class="info">
+                        <span class="nome">{% if qtd > 1 %}<b>{{ qtd }}</b> {% endif %}{{ carta.nome }}</span>
+                        <span class="detalhes">
+                            <span class="custo">{{ carta.custo|mana }}</span>
+                            {% for marca in marcas %}<span class="marca">{{ marca }}</span>{% endfor %}
+                        </span>
+                    </div>
+                    <div class="controles">
+                        {% if carta.varias_copias %}
+                            <button name="op" value="remover:{{ carta.pk }}" aria-label="Tirar uma cópia de {{ carta.nome }}">−</button>
+                            <button name="op" value="adicionar:{{ carta.pk }}" aria-label="Pôr mais uma cópia de {{ carta.nome }}">+</button>
+                        {% elif qtd > 1 %}
+                            <button name="op" value="remover:{{ carta.pk }}" aria-label="Tirar uma cópia de {{ carta.nome }}">−</button>
+                        {% else %}
+                            <button name="op" value="excluir:{{ carta.pk }}" class="tirar" aria-label="Tirar {{ carta.nome }} do deck">✕</button>
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% empty %}
+    <div class="vazio">
+        <p><strong>Nenhuma carta no deck ainda.</strong></p>
+        <p>Busque cartas no campo acima e toque para adicionar, ou use <b>Importar lista</b> para colar uma lista do Moxfield, MTGGoldfish ou Arena.</p>
+    </div>
+{% endfor %}

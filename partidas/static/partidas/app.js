@@ -1,6 +1,17 @@
 (function () {
   "use strict";
 
+  // ---------- Erros de formulário: abre as seções com erro e mostra o resumo ----------
+  const resumoErros = document.getElementById("resumo-erros");
+  if (resumoErros) {
+    document.querySelectorAll(".com-erro").forEach((campo) => {
+      const secao = campo.closest("details");
+      if (secao) secao.open = true;
+    });
+    resumoErros.scrollIntoView({ block: "center" });
+    resumoErros.focus({ preventScroll: true });
+  }
+
   // ---------- Games: resumo no título e play/draw sugerido ----------
   const games = Array.from(document.querySelectorAll("details.game"))
     .filter((el) => el.querySelector("input[name$='-resultado']"));

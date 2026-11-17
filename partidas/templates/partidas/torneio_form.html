@@ -4,8 +4,9 @@
 
 {% block conteudo %}
 <h1>{% if torneio %}Editar torneio{% else %}Novo torneio{% endif %}</h1>
-<form method="post" class="cartao">
+<form method="post" class="cartao" novalidate>
     {% csrf_token %}
+    {% include "partidas/_erros_form.html" %}
     {% include "partidas/_campo.html" with campo=form.nome %}
     <div class="linha">
         {% include "partidas/_campo.html" with campo=form.data %}

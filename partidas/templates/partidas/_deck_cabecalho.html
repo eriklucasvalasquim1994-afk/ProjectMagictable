@@ -1,0 +1,24 @@
+{% load mana %}
+<div class="deck-topo{% if arte %} com-arte{% endif %}"{% if arte %} style="--arte: url('{{ arte }}')"{% endif %}>
+    <div class="deck-topo-conteudo">
+        <h1>{{ deck }}</h1>
+        <p class="comandantes">
+            {{ deck.comandante }}{% if deck.parceiro %} + {{ deck.parceiro }}{% endif %}
+            {% for comandante in comandantes %}<span class="custo">{{ comandante.custo|mana }}</span>{% endfor %}
+        </p>
+        <div class="deck-numeros">
+            <span><strong>{{ analise.total }}</strong>/100 cartas</span>
+            <span><strong>{{ analise.terrenos }}</strong> terrenos</span>
+            <span><strong>{{ analise.valor_medio }}</strong> custo médio</span>
+        </div>
+        {% if tem_cartas %}
+            {% if analise.valida %}
+                <span class="selo ok">✓ Válido no Duel Commander</span>
+            {% else %}
+                <button type="button" class="selo alerta" data-ir-aba="analise">
+                    {{ analise.problemas|length }} ponto{{ analise.problemas|length|pluralize }} de atenção · ver
+                </button>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>

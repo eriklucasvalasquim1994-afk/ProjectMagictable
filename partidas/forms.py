@@ -51,8 +51,28 @@ class DeckForm(FormBase):
     class Meta:
         model = Deck
         fields = ["comandante", "parceiro", "nome", "lista"]
-        labels = {"nome": "Apelido do deck (opcional)"}
-        widgets = {"lista": forms.Textarea(attrs={"rows": 4})}
+        labels = {"nome": "Apelido do deck (opcional)", "lista": "Lista do deck (opcional)"}
+        help_texts = {"lista": "Pode colar agora ou depois. Uma carta por linha, ex.: 1 Sol Ring"}
+        widgets = {"lista": forms.Textarea(attrs={"rows": 6, "spellcheck": "false", "autocapitalize": "off"})}
+
+
+class DeckEditarForm(DeckForm):
+    class Meta(DeckForm.Meta):
+        fields = ["nome", "comandante", "parceiro"]
+
+
+class DeckListaForm(FormBase):
+    class Meta:
+        model = Deck
+        fields = ["nome", "lista"]
+        labels = {"nome": "Apelido do deck (opcional)", "lista": "Lista do deck"}
+        help_texts = {
+            "lista": "Cole a lista exportada do Moxfield, MTGGoldfish, Arena ou MTGO. "
+            "Uma carta por linha, ex.: 1 Sol Ring"
+        }
+        widgets = {
+            "lista": forms.Textarea(attrs={"rows": 16, "spellcheck": "false", "autocapitalize": "off"})
+        }
 
 
 class TorneioForm(FormBase):

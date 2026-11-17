@@ -1,0 +1,73 @@
+{% extends "partidas/base.html" %}
+{% load static %}
+
+{% block titulo %}{{ deck }} · Commander Tracker{% endblock %}
+
+{% block conteudo %}
+<div id="deck-cabecalho">{% include "partidas/_deck_cabecalho.html" %}</div>
+
+<div class="deck-acoes">
+    <a class="botao" href="{% url 'deck_editar' deck.pk %}">Editar deck</a>
+    <a class="botao" href="{% url 'deck_lista' deck.pk %}">Importar lista</a>
+    <button type="button" class="botao" id="exportar" {% if not tem_cartas %}disabled{% endif %}>Copiar lista</button>
+</div>
+
+{% if base_vazia %}
+    <div class="mensagem warning">
+        A base de cartas ainda não foi baixada. Rode no terminal: <code>python manage.py atualizar_cartas</code>
+    </div>
+{% endif %}
+
+{% if deck.cartas_nao_encontradas %}
+    <details class="cartao aviso">
+        <summary><strong>{{ deck.cartas_nao_encontradas|length }} linha{{ deck.cartas_nao_encontradas|length|pluralize }} da última importação não reconhecida{{ deck.cartas_nao_encontradas|length|pluralize }}</strong></summary>
+        <ul class="pequeno">
+            {% for linha in deck.cartas_nao_encontradas %}
+                <li>{{ linha.nome }}{% if linha.sugestao %} <span class="suave">· você quis dizer <strong>{{ linha.sugestao }}</strong>?</span>{% endif %}</li>
+            {% endfor %}
+        </ul>
+    </details>
+{% endif %}
+
+<div class="abas" role="tablist">
+    <button type="button" role="tab" data-aba="cartas" aria-selected="true">Cartas</button>
+    <button type="button" role="tab" data-aba="analise" aria-selected="false">Análise</button>
+</div>
+
+<div class="painel-deck" data-aba="cartas">
+    <section class="aba-cartas">
+        <div class="busca-cartas">
+            <input type="search" id="busca" placeholder="Buscar carta para adicionar…" autocomplete="off"
+                   enterkeyhint="search" aria-label="Buscar carta para adicionar"
+                   data-url="{% url 'buscar_cartas' %}?deck={{ deck.pk }}">
+            <label class="pequeno suave filtro-cores">
+                <input type="checkbox" id="so-identidade" checked> Só cartas nas cores do comandante
+            </label>
+            <ul id="resultados" class="resultados" hidden></ul>
+        </div>
+
+        <div class="modo-visao" role="group" aria-label="Modo de visualização">
+            <button type="button" data-modo="lista" aria-pressed="true">Lista</button>
+            <button type="button" data-modo="grade" aria-pressed="false">Imagens</button>
+        </div>
+
+        <form method="post" action="{% url 'deck_cartas' deck.pk %}" id="form-cartas">
+            {% csrf_token %}
+            <div id="deck-cartas" class="modo-lista">{% include "partidas/_deck_cartas.html" %}</div>
+        </form>
+    </section>
+
+    <section class="aba-analise" id="deck-analise">{% include "partidas/_deck_analise.html" %}</section>
+</div>
+
+<textarea id="texto-exportacao" hidden readonly>{{ exportacao }}</textarea>
+
+<dialog id="previa" aria-label="Carta">
+    <img alt="">
+    <button type="button" class="botao largo" data-fechar>Fechar</button>
+</dialog>
+
+<div id="aviso" class="aviso-flutuante" role="status" hidden></div>
+
+<script src="{% static 'partidas/deck.js' %}?v=3" defer></script>
+{% endblock %}

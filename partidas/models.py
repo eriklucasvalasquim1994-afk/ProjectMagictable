@@ -95,6 +95,7 @@ class Deck(models.Model):
         verbose_name="parceiro / background",
     )
     lista = models.TextField("lista do deck", blank=True, help_text="Cole a lista no formato MTGO/Arena")
+    cartas_nao_encontradas = models.JSONField(default=list, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -110,6 +111,20 @@ class Deck(models.Model):
     def clean(self):
         if self.parceiro_id and self.parceiro_id == self.comandante_id:
             raise ValidationError({"parceiro": "O parceiro não pode ser o próprio comandante."})
+
+
+class ItemDeck(models.Model):
+    """Uma carta da lista do deck (o comandante fica no próprio Deck)."""
+
+    deck = models.ForeignKey(Deck, on_delete=models.CASCADE, related_name="itens")
+    carta = models.ForeignKey("cartas.Carta", on_delete=models.PROTECT, related_name="+")
+    quantidade = models.PositiveSmallIntegerField(default=1)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["deck", "carta"], name="item_deck_unico")]
+
+    def __str__(self):
+        return f"{self.quantidade} {self.carta}"
 
 
 class Torneio(models.Model):

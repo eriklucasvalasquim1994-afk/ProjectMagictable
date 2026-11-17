@@ -1,4 +1,4 @@
-<div class="campo" data-campo="{{ campo.name }}">
+<div class="campo{% if campo.errors %} com-erro{% endif %}" data-campo="{{ campo.name }}" id="campo-{{ campo.html_name }}">
     {% if campo.field.widget.input_type == "radio" %}
         <span class="rotulo">{{ campo.label }}</span>
         <div class="segmentos">

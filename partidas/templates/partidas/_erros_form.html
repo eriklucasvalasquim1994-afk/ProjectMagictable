@@ -1,0 +1,19 @@
+{% if form.errors or formset.total_error_count %}
+    <div class="resumo-erros" id="resumo-erros" tabindex="-1" role="alert">
+        <strong>Não deu para salvar. Confira:</strong>
+        <ul>
+            {% for erro in form.non_field_errors %}<li>{{ erro }}</li>{% endfor %}
+            {% for campo in form %}
+                {% if campo.errors %}<li><a href="#campo-{{ campo.html_name }}">{{ campo.label }}</a>: {{ campo.errors.0 }}</li>{% endif %}
+            {% endfor %}
+            {% if formset %}
+                {% for erro in formset.non_form_errors %}<li>{{ erro }}</li>{% endfor %}
+                {% for game in formset %}
+                    {% for campo in game %}
+                        {% if campo.errors %}<li><a href="#campo-{{ campo.html_name }}">Game {{ forloop.parentloop.counter }} · {{ campo.label }}</a>: {{ campo.errors.0 }}</li>{% endif %}
+                    {% endfor %}
+                {% endfor %}
+            {% endif %}
+        </ul>
+    </div>
+{% endif %}

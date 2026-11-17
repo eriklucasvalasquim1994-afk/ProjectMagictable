@@ -299,7 +299,7 @@ class TelasTests(TestCase):
         resposta = self.client.post(
             "/decks/novo/?proximo=https://exemplo.com/", {"comandante": "amalia"}
         )
-        self.assertRedirects(resposta, "/")
+        self.assertRedirects(resposta, f"/decks/{Deck.objects.get().pk}/")
 
     def test_resultado_calculado_pelos_games(self):
         deck = self._deck()
