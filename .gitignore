@@ -1,0 +1,17 @@
+# Ambiente virtual
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Banco de dados local (tem seus usuários e partidas)
+db.sqlite3
+
+# Partidas exportadas pelo script antigo (dados pessoais)
+Partidas_*.csv
+
+# Editores
+.vscode/
+.idea/
